@@ -16,12 +16,12 @@ dependencies = [
   "anthropic>=2.20,<3",
   "certifi",
   # Cliente LAN de referencia, fijado a un commit revisado.
-  "neo2-control @ git+https://github.com/smichea/dji-neo2-lan-client.git@a80e3e14b96aaa32b9e625c0229c53c45187f930",
+  "neo2-control @ git+https://github.com/alexol91/dji-neo2-lan-client.git@165aa630908bd206e7ffe2330eeb90ed1ca729ea",
 ]
 
 [project.optional-dependencies]
 # En el host Linux que habla con el dron (BlueZ/NetworkManager vía D-Bus).
-flight = ["neo2-control[flight] @ git+https://github.com/smichea/dji-neo2-lan-client.git@a80e3e14b96aaa32b9e625c0229c53c45187f930"]
+flight = ["neo2-control[flight] @ git+https://github.com/alexol91/dji-neo2-lan-client.git@165aa630908bd206e7ffe2330eeb90ed1ca729ea"]
 # Asistente por micrófono (Mac o Pi con micro): reconocimiento local con Whisper.
 voz = ["faster-whisper>=1.0", "sounddevice>=0.4", "numpy>=1.26"]
 # Detección de personas en local, sin enviar imágenes fuera (HOG de OpenCV).

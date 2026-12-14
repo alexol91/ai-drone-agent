@@ -55,6 +55,30 @@ Home Assistant ──┤        └──▶ avisos: ntfy · Telegram · webhook
   aterrizar el dron, **nunca despegarlo**.
 - **Voz** (`ai-drone voz`, en el Mac o en la Pi): asistente con la API de Claude y el mismo MCP.
 
+## En el Mac, sin Raspberry Pi
+
+Usa el **port a macOS** de la librería ([fork `alexol91/dji-neo2-lan-client`, rama `macos`](https://github.com/alexol91/dji-neo2-lan-client/tree/macos)):
+Bluetooth por CoreBluetooth y la Wi-Fi del propio Mac para el dron. Requisitos:
+
+1. **Internet por cable Ethernet** (o el iPhone por USB), por encima de Wi-Fi en *Ajustes → Red → ⋯ →
+   Definir orden de los servicios*. La Wi-Fi del Mac queda para el dron; si internet va por Wi-Fi, el
+   sistema se niega a conectar para no dejarte sin Claude.
+2. **Permiso de Bluetooth** para tu terminal (*Privacidad y seguridad → Bluetooth*).
+3. `brew install ffmpeg` y el Neo 2 activado con DJI Fly.
+
+```sh
+scripts/mac.sh doctor                  # comprueba Bluetooth, Ethernet, Wi-Fi y servicios
+scripts/mac.sh buscar                  # identificador Bluetooth del dron (en macOS es un UUID)
+scripts/mac.sh arrancar <UUID>         # control de vuelo + hub
+scripts/mac.sh claude                  # comando para conectar Claude Code (sin ssh)
+AI_DRONE_HOME=~/.local/share/ai-drone-agent-mac .venv/bin/ai-drone prueba   # prueba sin vuelo
+```
+
+Al conectar, el Mac se une a la Wi-Fi del dron solo mientras dura la sesión; al terminar la olvida y
+vuelve a tu red. Limitaciones del port: la contraseña de la Wi-Fi del dron es visible para otros
+procesos locales durante la unión (unos segundos) y macOS no deja verificar el BSSID sin permiso de
+ubicación. Nadie ha volado todavía un Neo 2 con este port: empieza por `ai-drone prueba`.
+
 ## Instalación
 
 Hardware: Raspberry Pi 4/5 (o PC Linux) con Bluetooth y **un segundo adaptador Wi-Fi USB** dedicado

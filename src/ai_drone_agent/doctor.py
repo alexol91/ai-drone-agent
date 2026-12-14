@@ -30,9 +30,19 @@ def _run(cmd: list[str]) -> str:
 def run_checks(settings: Settings, drone: DroneLink, *, hub_client=None, interface: str | None = None) -> list[Check]:
     checks: list[Check] = []
     linux = platform.system() == "Linux"
-    checks.append(Check("Sistema", True if linux or settings.simulate else False,
-                        f"{platform.system()} {platform.machine()}, Python {sys.version.split()[0]}",
-                        "" if linux or settings.simulate else "neo2-control necesita Linux (Raspberry Pi o PC)."))
+    mac = platform.system() == "Darwin"
+    try:
+        from neo2_control import platform_compat
+        mac_port = mac and hasattr(platform_compat, "IS_DARWIN")
+    except ImportError:
+        mac_port = False
+    supported = linux or mac_port or settings.simulate
+    checks.append(Check("Sistema", supported,
+                        f"{platform.system()} {platform.machine()}, Python {sys.version.split()[0]}"
+                        + (" (port macOS de neo2-control)" if mac_port else ""),
+                        "" if supported else "Instala neo2-control con soporte macOS (fork alexol91, rama macos)."))
+    if mac and not settings.simulate:
+        checks.extend(_mac_checks(interface or "en0"))
     mode = "simulador" if settings.simulate else "vuelo real" if settings.flight_enabled else "dry-run"
     checks.append(Check("Modo", None, mode, "AI_DRONE_FLIGHT_ENABLED=1 para vuelos reales" if mode == "dry-run" else ""))
     if linux and not settings.simulate:
@@ -87,6 +97,32 @@ def run_checks(settings: Settings, drone: DroneLink, *, hub_client=None, interfa
                         "activa" if vision.enabled() and has_sdk else "desactivada",
                         "" if vision.enabled() else "AI_DRONE_VISION=1 + credenciales de la API para clasificar eventos"))
     return checks
+
+
+def _mac_checks(interface: str) -> list[Check]:
+    """macOS: Bluetooth permission, Wi-Fi port and that Internet does NOT go through Wi-Fi."""
+    out: list[Check] = []
+    try:
+        import asyncio
+        from bleak import BleakScanner
+
+        async def probe():
+            await BleakScanner.discover(timeout=1.0)
+        asyncio.run(probe())
+        out.append(Check("Bluetooth (permiso)", True, "autorizado"))
+    except Exception as error:  # BleakError si macOS no ha dado permiso a la terminal
+        out.append(Check("Bluetooth (permiso)", False, str(error)[:120],
+                         "Ajustes del Sistema → Privacidad y seguridad → Bluetooth → activa tu terminal"))
+    ports = _run(["networksetup", "-listallhardwareports"])
+    wifi = interface in [line.split(":", 1)[1].strip() for line in ports.splitlines() if line.startswith("Device:")]
+    out.append(Check("Wi-Fi del Mac", wifi, interface, "Usa --interface con el dispositivo Wi-Fi (normalmente en0)"))
+    route = _run(["route", "-n", "get", "default"])
+    default = next((l.split(":", 1)[1].strip() for l in route.splitlines() if "interface:" in l), None)
+    out.append(Check("Internet por Ethernet", default not in (None, interface),
+                     f"ruta por defecto: {default or 'ninguna'}",
+                     "Conecta el cable Ethernet y ponlo por encima de Wi-Fi (Ajustes → Red → ⋯ → "
+                     "Definir orden de los servicios): la Wi-Fi se usará para el dron"))
+    return out
 
 
 def as_text(checks: list[Check]) -> str:

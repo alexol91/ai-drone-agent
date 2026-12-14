@@ -14,7 +14,14 @@ Cuatro etapas, de menos a más riesgo. No se pasa a la siguiente si la anterior 
 
 Qué apuntar: respuestas confusas de Claude, herramientas que fallen, tiempos lentos.
 
-## B · Instalación en la Raspberry Pi (30 min)
+## B · Preparar el Mac (10 min) — o la Raspberry Pi (30 min)
+
+**Mac:** cable Ethernet por encima de Wi-Fi, permiso de Bluetooth para la terminal y
+`scripts/mac.sh doctor` todo en verde salvo «Conexión con el dron». Después `scripts/mac.sh buscar`,
+`scripts/mac.sh arrancar <UUID>` y `scripts/mac.sh claude`. En la etapa C, `ai-drone prueba` se ejecuta
+en el Mac con `AI_DRONE_HOME=~/.local/share/ai-drone-agent-mac`.
+
+**Raspberry Pi:**
 
 1. `rsync` del proyecto y `deploy/install_linux.sh <MAC_BLE> wlan1` (ver README).
 2. `systemctl --user enable --now neo2-flight-web` y `ai-drone doctor --interface wlan1`.
