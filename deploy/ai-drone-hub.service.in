@@ -1,0 +1,16 @@
+[Unit]
+Description=ai-drone-agent hub (directo, panel, centinela)
+After=network-online.target neo2-flight-web.service
+
+[Service]
+Type=exec
+WorkingDirectory=@PREFIX@
+EnvironmentFile=-%h/.config/ai-drone/env
+# Solo 127.0.0.1 por defecto. Para verlo desde el móvil en casa: añade --lan.
+ExecStart=@PREFIX@/.venv/bin/ai-drone hub --port 8795
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

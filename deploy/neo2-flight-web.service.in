@@ -1,0 +1,28 @@
+[Unit]
+Description=DJI Neo 2 flight-web (dji-neo2-lan-client), arranca desconectado
+After=network-online.target bluetooth.target
+
+[Service]
+Type=exec
+WorkingDirectory=@PREFIX@
+# Perfil: giros (yaw) + elevación acotada, sin traslación horizontal. Es el perfil
+# con validación en hardware del repo de referencia (vuelos de 60 s, techo 1,8 m).
+# --yaw-channel-limit 400 permite panorámicas de 4-6 vistas en un solo vuelo.
+# --duration es la duración de la SESIÓN (conexión), no del vuelo: 12 h cubren una noche de centinela.
+ExecStart=@PREFIX@/.venv/bin/neo2ctl flight-web \
+  --interface @INTERFACE@ \
+  --ble-address @BLE_ADDRESS@ \
+  --duration 43200 \
+  --yaw-trial --acquisition-trial --yaw-channel-limit 400 \
+  --wlm-identity-file @PREFIX@/private/client-wlm-identity.json \
+  --ble-identity-file @PREFIX@/private/client-ble-identity.json \
+  --capture-directory @PREFIX@/private/flight-sessions
+UMask=0077
+# Como en el repo de referencia: nunca reiniciar solo ni matar con el dron en el aire.
+Restart=no
+KillMode=process
+TimeoutStopSec=90
+SendSIGKILL=no
+
+[Install]
+WantedBy=default.target

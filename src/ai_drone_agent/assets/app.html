@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1216">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dron">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="stylesheet" href="/app.css">
+<title>Dron</title>
+</head>
+<body data-rol="" data-tab="directo">
+
+<div id="app" class="app">
+  <header class="top">
+    <h1 id="title">Directo</h1>
+    <span id="conn" class="pill">Conectando…</span>
+  </header>
+
+  <main id="main">
+    <!-- ───────────── Directo ───────────── -->
+    <section class="tab" id="tab-directo">
+      <div class="video">
+        <img id="live" alt="Directo de la cámara del dron">
+        <button id="live-overlay" class="video-off" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span id="live-hint">Toca para ver en directo</span>
+        </button>
+        <span id="live-badge" class="badge live-badge" hidden>EN DIRECTO</span>
+      </div>
+      <div class="row">
+        <button id="watch" class="btn grow" type="button">Ver en directo</button>
+        <button id="photo" class="btn grow solo-operador" type="button">Foto</button>
+      </div>
+      <p id="live-note" class="dim small"></p>
+      <div class="metrics">
+        <div class="metric"><b id="bat">–</b><span>Batería</span></div>
+        <div class="metric"><b id="alt">–</b><span>Altura</span></div>
+        <div class="metric"><b id="state">–</b><span>Estado</span></div>
+      </div>
+      <p class="dim small">Esta app puede aterrizar el dron pero nunca despegarlo: los despegues se piden a
+        Claude, con confirmación.</p>
+    </section>
+
+    <!-- ───────────── Eventos ───────────── -->
+    <section class="tab" id="tab-eventos" hidden>
+      <div class="row between">
+        <span id="events-info" class="dim small">Eventos del centinela</span>
+        <button class="btn small-btn" type="button" data-refresh="eventos">Actualizar</button>
+      </div>
+      <ul id="events" class="list"></ul>
+    </section>
+
+    <!-- ───────────── Galería ───────────── -->
+    <section class="tab" id="tab-galeria" hidden>
+      <div id="filters" class="chips" role="tablist" aria-label="Tipo de medio">
+        <button class="chip on" type="button" data-filter="todo">Todo</button>
+        <button class="chip" type="button" data-filter="fotos">Fotos</button>
+        <button class="chip" type="button" data-filter="alertas">Alertas</button>
+        <button class="chip" type="button" data-filter="clips">Clips</button>
+        <button class="chip" type="button" data-filter="misiones">Misiones</button>
+        <button class="chip" type="button" data-filter="informes">Informes</button>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <p id="gallery-empty" class="empty" hidden>No hay nada de este tipo todavía.</p>
+    </section>
+
+    <!-- ───────────── Casa ───────────── -->
+    <section class="tab" id="tab-casa" hidden>
+      <div id="floors" class="chips"></div>
+      <p id="where" class="dim small"></p>
+      <button id="plan-box" class="plan" type="button" hidden>
+        <img id="plan" alt="Plano de la planta con estaciones y dron">
+      </button>
+      <p id="plan-none" class="empty" hidden>Esta planta no tiene plano. Regístralo con Claude («plano_registrar»).</p>
+      <h2>Estaciones</h2>
+      <ul id="stations" class="list"></ul>
+    </section>
+
+    <!-- ───────────── Más ───────────── -->
+    <section class="tab" id="tab-mas" hidden>
+      <div class="card">
+        <h2>Centinela</h2>
+        <p id="sstate" class="dim">–</p>
+        <div class="solo-operador">
+          <label class="field"><span>Mirar cada (segundos)</span>
+            <input id="interval" type="number" inputmode="numeric" min="1" max="300" value="3"></label>
+          <label class="field"><span>Sensibilidad <b id="sens-value">0.5</b></span>
+            <input id="sens" type="range" min="0" max="1" step="0.1" value="0.5"></label>
+          <label class="field"><span>Horario (vacío = siempre)</span>
+            <input id="window" type="text" placeholder="22:00-07:00" autocomplete="off" autocapitalize="off"></label>
+          <div class="row">
+            <button id="sstart" class="btn primary grow" type="button">Activar</button>
+            <button id="sstop" class="btn grow" type="button">Parar</button>
+          </div>
+        </div>
+        <p class="dim small solo-observador">Modo observador: solo el operador cambia el centinela.</p>
+      </div>
+
+      <div class="card solo-operador">
+        <div class="row between">
+          <h2>Agenda</h2>
+          <button class="btn small-btn" type="button" data-refresh="agenda">Actualizar</button>
+        </div>
+        <ul id="agenda" class="list"></ul>
+        <p class="dim small">Las tareas se crean hablando con Claude («cada noche a las 23:30 mira si…»). La agenda
+          nunca despega.</p>
+      </div>
+
+      <div class="card">
+        <h2>Sistema</h2>
+        <dl id="system" class="kv"></dl>
+        <div class="row wrap">
+          <button id="notify" class="btn solo-operador" type="button">Enviar aviso de prueba</button>
+          <button id="logout" class="btn" type="button">Cerrar sesión en este dispositivo</button>
+        </div>
+        <p class="dim small">Los avisos push llegan por Telegram o ntfy, no por esta app.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="landbar">
+    <button id="land" class="land" type="button">ATERRIZAR</button>
+  </div>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" data-tab="directo" class="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+      <span>Directo</span></button>
+    <button type="button" data-tab="eventos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg>
+      <span>Eventos</span></button>
+    <button type="button" data-tab="galeria">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.5V18h16v-3.5l-4.5-4.5-5 5-2.5-2.5zM8 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      <span>Galería</span></button>
+    <button type="button" data-tab="casa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>
+      <span>Casa</span></button>
+    <button type="button" data-tab="mas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      <span>Más</span></button>
+  </nav>
+</div>
+
+<!-- Entrada: la app instalada en iOS arranca sin el ?t= del enlace -->
+<div id="login" class="login" hidden>
+  <img src="/icon-192.png" alt="" width="96" height="96">
+  <h1>Dron</h1>
+  <p id="login-msg">Pega aquí el enlace que te dio Claude (o solo el token) para entrar.</p>
+  <textarea id="login-input" rows="3" placeholder="http://…/?t=…" autocomplete="off" autocapitalize="off"
+            autocorrect="off" spellcheck="false"></textarea>
+  <button id="login-go" class="btn primary" type="button">Entrar</button>
+  <p class="dim small">El token se guarda solo en este dispositivo. Pide el enlace a Claude con «ponme el directo».</p>
+</div>
+
+<!-- Confirmación (hoja inferior) -->
+<div id="sheet" class="overlay" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 id="sheet-title"></h2>
+    <p id="sheet-text" class="dim"></p>
+    <button id="sheet-ok" class="btn" type="button"></button>
+    <button id="sheet-cancel" class="btn" type="button">Cancelar</button>
+  </div>
+</div>
+
+<!-- Visor de fotos, vídeos e informes -->
+<div id="viewer" class="viewer" hidden>
+  <div class="viewer-bar">
+    <span id="viewer-title" class="small"></span>
+    <button id="viewer-close" class="btn small-btn" type="button">Cerrar</button>
+  </div>
+  <div id="viewer-body" class="viewer-body"></div>
+  <p id="viewer-caption" class="viewer-caption small"></p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

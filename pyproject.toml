@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-drone-agent"
+version = "0.3.0"
+description = "Servidor MCP para controlar un DJI Neo 2 desde Claude Code, sobre dji-neo2-lan-client"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "mcp>=1.2,<2",
+  "pyyaml>=6,<7",
+  "pillow>=10",
+  "anthropic>=2.20,<3",
+  "certifi",
+  # Cliente LAN de referencia, fijado a un commit revisado.
+  "neo2-control @ git+https://github.com/smichea/dji-neo2-lan-client.git@a80e3e14b96aaa32b9e625c0229c53c45187f930",
+]
+
+[project.optional-dependencies]
+# En el host Linux que habla con el dron (BlueZ/NetworkManager vía D-Bus).
+flight = ["neo2-control[flight] @ git+https://github.com/smichea/dji-neo2-lan-client.git@a80e3e14b96aaa32b9e625c0229c53c45187f930"]
+# Asistente por micrófono (Mac o Pi con micro): reconocimiento local con Whisper.
+voz = ["faster-whisper>=1.0", "sounddevice>=0.4", "numpy>=1.26"]
+# Detección de personas en local, sin enviar imágenes fuera (HOG de OpenCV).
+deteccion = ["opencv-python-headless>=4.9,<5", "numpy>=1.26"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+ai-drone = "ai_drone_agent.cli:main"
+ai-drone-mcp = "ai_drone_agent.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ai_drone_agent = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

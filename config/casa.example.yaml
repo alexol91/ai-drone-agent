@@ -1,0 +1,90 @@
+# Mapa de la casa para ai-drone-agent. Edítalo a mano o con las herramientas
+# guardar_estacion / definir_ruta. Cada estación es un punto de despegue fijo:
+# el dron despega ahí, hace una panorámica a ~1 m y aterriza en el mismo sitio.
+casa:
+  nombre: Adosado
+  descripcion: >-
+    Adosado de dos plantas con escalera amplia, jardín delantero y trasero.
+  reglas:
+    - Nunca despegar sobre un peldaño: solo en el suelo del pie o del rellano de la escalera.
+    - Al menos 1,5 m libres alrededor y por encima del punto de despegue.
+    - Sin personas ni mascotas debajo del dron.
+    - En exterior, solo sin viento apreciable y sin lluvia.
+
+estaciones:
+  recibidor:
+    planta: baja
+    descripcion: Entrada principal y puerta de la calle.
+    donde_colocar: Centro del recibidor, morro mirando a la puerta de la calle.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 4, pitch_gimbal: 0}
+    observaciones: []
+  salon:
+    planta: baja
+    descripcion: Salón-comedor con salida al jardín trasero.
+    donde_colocar: Centro del salón, en zona despejada, morro hacia la ventana del jardín.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 6, pitch_gimbal: -5}
+    observaciones: []
+  cocina:
+    planta: baja
+    descripcion: Cocina.
+    donde_colocar: Centro de la cocina, lejos de la campana y de la encimera.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 4, pitch_gimbal: -10}
+    observaciones: []
+  pie_escalera:
+    planta: baja
+    descripcion: Arranque de la escalera amplia.
+    donde_colocar: Suelo junto al primer peldaño, morro mirando escalera arriba.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 3, pitch_gimbal: 0}
+    observaciones: []
+  distribuidor_arriba:
+    planta: primera
+    descripcion: Rellano/distribuidor de la primera planta.
+    donde_colocar: Centro del distribuidor, a más de 1 m del hueco de la escalera.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 4, pitch_gimbal: 0}
+    observaciones: []
+  dormitorio_principal:
+    planta: primera
+    descripcion: Dormitorio principal.
+    donde_colocar: Suelo a los pies de la cama, morro hacia la ventana.
+    exterior: false
+    mision: {tipo: panoramica, vistas: 4, pitch_gimbal: -5}
+    observaciones: []
+  jardin_trasero:
+    planta: exterior
+    descripcion: Jardín trasero.
+    donde_colocar: Centro del césped, lejos de árboles y tendedero.
+    exterior: true
+    mision: {tipo: panoramica, vistas: 6, pitch_gimbal: -15}
+    observaciones: []
+  jardin_delantero:
+    planta: exterior
+    descripcion: Jardín delantero y fachada.
+    donde_colocar: Centro del jardín delantero, morro mirando a la fachada.
+    exterior: true
+    mision: {tipo: panoramica, vistas: 4, pitch_gimbal: -10}
+    observaciones: []
+
+rutas:
+  patrulla_casa: [recibidor, salon, cocina, pie_escalera, distribuidor_arriba, dormitorio_principal]
+  planta_baja: [recibidor, salon, cocina, pie_escalera]
+  jardin: [jardin_trasero, jardin_delantero]
+
+# Comprobaciones con nombre: el dron POSADO (no vuela) orienta la cámara y responde a la pregunta.
+comprobaciones:
+  ventana_salon:
+    estacion: salon
+    pregunta: ¿Está cerrada la ventana que da al jardín?
+    pitch_gimbal: 0
+    instrucciones: Dron en el suelo del salón, morro hacia la ventana del jardín.
+    historial: []
+  puerta_calle:
+    estacion: recibidor
+    pregunta: ¿Está cerrada la puerta de la calle?
+    pitch_gimbal: 0
+    instrucciones: Dron en el recibidor mirando a la puerta.
+    historial: []

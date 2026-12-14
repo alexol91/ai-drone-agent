@@ -1,0 +1,16 @@
+[Unit]
+Description=ai-drone-agent bot de Telegram (Claude)
+After=network-online.target ai-drone-hub.service
+
+[Service]
+Type=exec
+WorkingDirectory=@PREFIX@
+EnvironmentFile=-%h/.config/ai-drone/env
+Environment=AI_DRONE_MCP_CMD=@PREFIX@/.venv/bin/ai-drone mcp
+ExecStart=@PREFIX@/.venv/bin/ai-drone telegram
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target
