@@ -80,13 +80,17 @@ def run_checks(settings: Settings, drone: DroneLink, *, hub_client=None, interfa
         if (status.get("recovery") or {}).get("required"):
             checks.append(Check("Incidente previo", False, "recuperación pendiente", "Revisa el dron y usa reconectar_dron"))
     except DroneError as error:
-        checks.append(Check("flight-web", False, str(error), "systemctl --user start neo2-flight-web"))
+        checks.append(Check("flight-web", False, str(error).replace(" en el host Linux", ""),
+                            "scripts/mac.sh arrancar <UUID>" if platform.system() == "Darwin"
+                            else "systemctl --user start neo2-flight-web"))
     if hub_client is not None:
         try:
             hub_client.status()
             checks.append(Check("Hub (directo/centinela)", True, hub_client.url))
         except DroneError as error:
-            checks.append(Check("Hub (directo/centinela)", False, str(error), "systemctl --user start ai-drone-hub"))
+            checks.append(Check("Hub (directo/centinela)", False, str(error).split(". Arráncalo")[0],
+                                "scripts/mac.sh arrancar <UUID>" if platform.system() == "Darwin"
+                                else "systemctl --user start ai-drone-hub"))
     from .notify import NotifyConfig
     from . import vision
     channels = NotifyConfig.from_env().channels
