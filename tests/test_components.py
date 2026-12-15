@@ -370,7 +370,7 @@ def test_doctor_reports_unreachable_flight_web_with_fix(tmp_path, monkeypatch):
     settings = Settings.from_env()
     checks = doctor.run_checks(settings, DroneLink("http://127.0.0.1:9"))
     flight = next(c for c in checks if c.nombre == "flight-web")
-    assert flight.ok is False and "systemctl" in flight.arreglo
+    assert flight.ok is False and ("systemctl" in flight.arreglo or "scripts/mac.sh" in flight.arreglo)
     assert "❌ flight-web" in doctor.as_text(checks)
 
 
